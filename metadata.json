@@ -1,0 +1,6 @@
+{
+  "name": "Suncrest Hop",
+  "description": "Soar across sunlit sky terraces, thread golden wind rings, and unlock glider skins in a fast-paced mobile arcade jumper built for offline play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

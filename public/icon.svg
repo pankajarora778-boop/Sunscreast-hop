@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#053b4c"/>
+      <stop offset="55%" stop-color="#0a5f78"/>
+      <stop offset="100%" stop-color="#14819e"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="310" cy="300" r="88" fill="#f59e0b" opacity="0.95"/>
+  <path d="M56 340h96l28-32h52l22 32H56z" fill="#d97706" opacity="0.85"/>
+  <path d="M210 398l68-66h56l36-26h86v92H210z" fill="#ea580c" opacity="0.9"/>
+  <path d="M236 398l60-52h52l34-24h74v76H236z" fill="#fbbf24"/>
+  <path d="M98 118l148 118-32 16-116-134z" fill="url(#gold)"/>
+  <path d="M168 88l92 146-24 14-68-160z" fill="#fbbf24"/>
+  <path d="M116 368l108-126 30 22-86 122-52-18z" fill="#f59e0b"/>
+  <path d="M204 270c26-52 72-86 128-92l26-26-4 34 42-6-36 18c-8 44-42 92-104 118l-52-46z" fill="url(#gold)"/>
+  <circle cx="318" cy="196" r="8" fill="#053b4c"/>
+</svg>

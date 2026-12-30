@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Check,
   Compass,
+  Copy,
   Download,
   Feather,
   Gem,
@@ -989,6 +990,45 @@ interface PlayStoreSheetProps {
 
 export const PlayStoreSheet: React.FC<PlayStoreSheetProps> = ({ onClose }) => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  const triggerBlobDownload = async (url: string, filename: string) => {
+    setDownloading(filename);
+    setDownloadError(null);
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Download failed');
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+    } catch {
+      setDownloadError(`Could not save ${filename}. Open it directly from your app URL.`);
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const handleCopyOmid = async () => {
+    try {
+      const res = await fetch('/omid-service-fixed.js', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Failed to load script');
+      const text = await res.text();
+      await navigator.clipboard.writeText(text);
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 2000);
+    } catch {
+      setCopyState('error');
+      window.setTimeout(() => setCopyState('idle'), 2500);
+    }
+  };
 
   return (
     <div
@@ -1043,14 +1083,23 @@ export const PlayStoreSheet: React.FC<PlayStoreSheetProps> = ({ onClose }) => {
             </div>
           )}
 
-          <a
-            href="/suncrest-hop-game.zip"
-            download="suncrest-hop-game.zip"
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0b4a60] font-semibold text-[#fef3c7] transition hover:bg-[#0f5e7a]"
+          <button
+            type="button"
+            disabled={downloading === 'suncrest-hop-game.zip'}
+            onClick={() => void triggerBlobDownload('/suncrest-hop-game.zip', 'suncrest-hop-game.zip')}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0b4a60] font-semibold text-[#fef3c7] transition hover:bg-[#0f5e7a] disabled:opacity-60"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
-            Download Game Files (.zip)
-          </a>
+            {downloading === 'suncrest-hop-game.zip'
+              ? 'Preparing ZIP...'
+              : 'Download Game Files (.zip)'}
+          </button>
+
+          {downloadError && (
+            <p className="rounded-lg bg-[#7c2d12]/60 px-3 py-2 text-xs text-[#fed7aa]">
+              {downloadError}
+            </p>
+          )}
 
           <div className="space-y-2 rounded-xl bg-[#042430] p-3.5 text-xs leading-relaxed">
             <p className="font-semibold text-[#fef3c7]">Publish to Google Play (AAB)</p>
@@ -1064,16 +1113,31 @@ export const PlayStoreSheet: React.FC<PlayStoreSheetProps> = ({ onClose }) => {
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-3">
-            <div className="text-xs text-[#d8eef2]/75">Repaired OMID script (v1.3.20)</div>
-            <a
-              href="/omid-service-fixed.js"
-              download="omid-service-fixed.js"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#0b4a60] px-3 text-xs font-semibold text-[#fdfaf5] hover:bg-[#0f5e7a]"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Download JS
-            </a>
+          <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+            <div className="text-xs text-[#d8eef2]/75 truncate">Repaired OMID script (v1.3.20)</div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => void handleCopyOmid()}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#0b4a60] px-2.5 text-xs font-semibold text-[#fdfaf5] hover:bg-[#0f5e7a]"
+              >
+                {copyState === 'copied' ? (
+                  <Check className="h-3.5 w-3.5 text-[#6ee7b7]" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {copyState === 'copied' ? 'Copied' : copyState === 'error' ? 'Failed' : 'Copy JS'}
+              </button>
+              <button
+                type="button"
+                disabled={downloading === 'omid-service-fixed.js'}
+                onClick={() => void triggerBlobDownload('/omid-service-fixed.js', 'omid-service-fixed.js')}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#0b4a60] px-2.5 text-xs font-semibold text-[#fdfaf5] hover:bg-[#0f5e7a] disabled:opacity-60"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                {downloading === 'omid-service-fixed.js' ? 'Saving...' : 'Download'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
